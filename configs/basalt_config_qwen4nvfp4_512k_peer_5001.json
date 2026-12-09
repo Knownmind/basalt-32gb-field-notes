@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "model": "<MODELS>/Qwen4-35B-A3B-NVFP4.basalt",
+      "gpu": "1,0",
+      "gpu-mode": "peer",
+      "max-context": 540672,
+      "kv": "int8",
+      "max-running": 1,
+      "drafter": "dflash2",
+      "spec": 8,
+      "reasoning-effort": "high",
+      "reasoning-budget-tokens": 8192,
+      "expert-cache": 5600,
+      "alias": "basalt"
+    }
+  ],
+  "engine": {
+    "vram-reserve-mib": 512,
+    "ram-reserve-mib": 2048,
+    "peer-exclusive": true
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 5001
+  }
+}
+

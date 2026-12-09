@@ -1,0 +1,7 @@
+basalt-bench: starting E:\AI\basalt-kvssd\bin\basalt.exe (log: E:\AI\logs\stress1m-64g-20261209\m1m-r1\engine.log)
+basalt-bench: engine: warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+basalt-bench: loading 19.6 GiB
+basalt-bench: loading weights 19.6 / 19.6 GiB done (8 s)
+basalt-bench: engine ready in 17 s
+  run 1 conv    277.1 tok/s, 1193 tokens
+  run 1 pp1028000 1044531 tokens, 10190 t/s engine, 10175 t/s wall

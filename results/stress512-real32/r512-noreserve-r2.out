@@ -1,0 +1,6 @@
+basalt-bench  build 3bf56695ef  power limit 300 W
+
+| test     |   t/s | accept % | draft len |
+| -------- | ----: | -------: | --------: |
+| pp524288 | 12669 |        - |         - |
+| tg conv  |   288 |     65.8 |      2.39 |
