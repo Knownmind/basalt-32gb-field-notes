@@ -14,6 +14,7 @@ Author: [Knownmind](https://github.com/Knownmind)
 - `checkpoint-pool-mib` 默认 4096 只是预算，实测装载后仅 632 MiB，不必为“省 3.5 GiB”去调它。
 - 配置里写 `"alias": "basalt"`，换包时 Magpie／DSH 不用改客户端。
 - 客户端缺 `contextWindow` 时会默认 1M，与服务端 540672 不一致，只在接近 1M 时爆 `context_overflow`。
+- 0.7.3 双卡 peer 复测（内存已换 2×24 GB）：decode 加权 498.7 t/s，**不比单张 5070 Ti 快**；全默认社区口径会 peer 卡建 CUDA 流 OOM，必须加 `--peer-exclusive`，详见 `results/peer-bench-20261213/`。
 
 ## Hardware / software
 
@@ -57,6 +58,10 @@ A full 1M run only occupies about 36 GiB of RAM, so on 64 GB memory is not the w
 ### Real machine vs simulated 32 GB
 
 Early 512K numbers (291–302 tok/s decode) were taken on a 64 GB box with a RAM filler emulating 32 GB. The real 2×16 GB machine measures 262–274, i.e. 8–9% lower: with less physical RAM, page-locked expert pages and the page cache hit less often. Quote the real-machine values for 32 GB claims.
+
+### Dual-GPU peer bench on 0.7.3 (RAM since upgraded to 2×24 GB, 2026-12-13)
+
+Engine rebuilt from the official `v0.7.3` tag with `-DPEER_ADA=ON` and the peer pair re-run on the upgraded RAM. Token-weighted decode **498.7 t/s** (conv 291.7 / struct 694.2 / prose 236.4), prefill 16K 11,453 / 64K 15,708 t/s — **slower than a single 5070 Ti** on the community board (525.8–568.5 t/s weighted decode). The stock `--community` preset cannot even load on this mixed Blackwell+Ada peer pair: without `--peer-exclusive` the engine locks ~15 GiB of page-locked RAM first and then the peer card OOMs creating its CUDA stream. Full report and raw JSON in `results/peer-bench-20261213/`. Single run, cross-version comparison — not a community row.
 
 ## Findings worth copying
 
