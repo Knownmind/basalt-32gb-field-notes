@@ -1,10 +1,10 @@
-# Basalt + Qwen4-35B-A3B on a consumer dual-GPU box: 512K as the 32 GB daily ceiling, plus a 0.7.3 dual-GPU peer bench
+# Basalt + Qwen4-35B-A3B on a consumer dual-GPU box: 512K as the 32 GB daily ceiling
 
 Field notes from one machine, with the raw logs. Not an official benchmark.
 
 Author: [Knownmind](https://github.com/Knownmind)
 
-**What's inside** — Basalt engine (0.7.1 / 0.7.3 PEER_ADA self-build) running `Qwen4-35B-A3B-NVFP4` on a RTX 5070 Ti 16 GB + RTX 4070 SUPER 12 GB PCIe pair (no NVLink, both x8). Two eras, **not directly comparable**: the main body is the 0.7.1 / 32 GB era (2×16 GB: 512K daily ceiling, 1M attempt on 64 GB); the follow-up section is a 0.7.3 peer bench taken after the RAM upgrade to 2×24 GB (47 GiB visible).
+**What's inside** — Basalt 0.7.1 running `Qwen4-35B-A3B-NVFP4` on a RTX 5070 Ti 16 GB + RTX 4070 SUPER 12 GB PCIe pair (no NVLink, both x8) with 2×16 GB RAM: 512K-context daily ceiling on a real 32 GB machine, and the 1M-context attempt on 64 GB. A follow-up 0.7.3 dual-GPU peer bench on the upgraded 2×24 GB box lives in the sibling repo [basalt-peer-bench-48gb](https://github.com/Knownmind/basalt-peer-bench-48gb) — different engine version and RAM, not comparable with the numbers here.
 
 **TL;DR** — On 31.16 GiB visible RAM and 28 GB of VRAM across two x8 slots, `512K` context (`540672` slots, `kv int8`) is the practical daily ceiling: prefill ≈ 12.6k tok/s, decode ≈ 268 tok/s, 4.8–5.1 GiB free RAM at full load. `1M` needs about 6 GiB more KV and misses by 1.5–2 GiB on 32 GB. Removing the engine's RAM/VRAM reserves buys only noise-level speed and eats the safety margin.
 
@@ -16,7 +16,7 @@ Author: [Knownmind](https://github.com/Knownmind)
 - `checkpoint-pool-mib` 默认 4096 只是预算，实测装载后仅 632 MiB，不必为“省 3.5 GiB”去调它。
 - 配置里写 `"alias": "basalt"`，换包时 Magpie／DSH 不用改客户端。
 - 客户端缺 `contextWindow` 时会默认 1M，与服务端 540672 不一致，只在接近 1M 时爆 `context_overflow`。
-- 0.7.3 双卡 peer 复测（**注意：内存已换 2×24 GB、引擎也换成 0.7.3，与上文 0.7.1／32 GB 数据不可直接对比**）：decode 加权 498.7 t/s，**不比单张 5070 Ti 快**；全默认社区口径会 peer 卡建 CUDA 流 OOM，必须加 `--peer-exclusive`，详见 `results/peer-bench-20261213/`。
+- 0.7.3 双卡 peer 复测（内存换 2×24 GB 之后）已拆到独立仓库 [basalt-peer-bench-48gb](https://github.com/Knownmind/basalt-peer-bench-48gb)，引擎版本与内存均与本仓不同，数据不可比。
 
 ## Hardware / software
 
@@ -60,10 +60,6 @@ A full 1M run only occupies about 36 GiB of RAM, so on 64 GB memory is not the w
 ### Real machine vs simulated 32 GB
 
 Early 512K numbers (291–302 tok/s decode) were taken on a 64 GB box with a RAM filler emulating 32 GB. The real 2×16 GB machine measures 262–274, i.e. 8–9% lower: with less physical RAM, page-locked expert pages and the page cache hit less often. Quote the real-machine values for 32 GB claims.
-
-### Follow-up: dual-GPU peer bench on 0.7.3, taken AFTER the RAM upgrade (2×24 GB, 47 GiB visible — not comparable with the 32 GB numbers above)
-
-Engine rebuilt from the official `v0.7.3` tag with `-DPEER_ADA=ON` and the peer pair re-run on the upgraded RAM. Token-weighted decode **498.7 t/s** (conv 291.7 / struct 694.2 / prose 236.4), prefill 16K 11,453 / 64K 15,708 t/s — **slower than a single 5070 Ti** on the community board (525.8–568.5 t/s weighted decode). The stock `--community` preset cannot even load on this mixed Blackwell+Ada peer pair: without `--peer-exclusive` the engine locks ~15 GiB of page-locked RAM first and then the peer card OOMs creating its CUDA stream. Full report and raw JSON in `results/peer-bench-20261213/`. Single run, cross-version comparison — not a community row.
 
 ## Findings worth copying
 
