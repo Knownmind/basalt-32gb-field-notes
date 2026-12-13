@@ -1,8 +1,10 @@
-# Basalt + Qwen4-35B-A3B on a consumer dual-GPU box: 512K as the 32 GB daily ceiling
+# Basalt + Qwen4-35B-A3B on a consumer dual-GPU box: 512K as the 32 GB daily ceiling, plus a 0.7.3 dual-GPU peer bench
 
 Field notes from one machine, with the raw logs. Not an official benchmark.
 
 Author: [Knownmind](https://github.com/Knownmind)
+
+**What's inside** — Basalt engine (0.7.1 / 0.7.3 PEER_ADA self-build) running `Qwen4-35B-A3B-NVFP4` on a RTX 5070 Ti 16 GB + RTX 4070 SUPER 12 GB PCIe pair (no NVLink, both x8): 512K-context daily ceiling on 32 GB RAM, 1M-context attempt on 64 GB, and a dual-GPU `--gpu-mode peer` benchmark showing peer mode is *not* faster than the single 5070 Ti on this box, plus why the stock community preset OOMs on a mixed Blackwell+Ada peer pair.
 
 **TL;DR** — On 31.16 GiB visible RAM and 28 GB of VRAM across two x8 slots, `512K` context (`540672` slots, `kv int8`) is the practical daily ceiling: prefill ≈ 12.6k tok/s, decode ≈ 268 tok/s, 4.8–5.1 GiB free RAM at full load. `1M` needs about 6 GiB more KV and misses by 1.5–2 GiB on 32 GB. Removing the engine's RAM/VRAM reserves buys only noise-level speed and eats the safety margin.
 
